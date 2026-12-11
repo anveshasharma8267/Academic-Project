@@ -1,0 +1,243 @@
+{
+  "knowledge_base_version": "kb-2026-12-11",
+  "generated_at": "2026-12-11T12:39:21.327024+00:00",
+  "sources": [
+    {
+      "source_id": "who_pcos_factsheet",
+      "title": "Polycystic ovary syndrome \u2014 WHO Fact Sheet",
+      "organization": "World Health Organization (WHO)",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "who_pcos_factsheet.html",
+      "topics": [
+        "PCOS symptoms",
+        "PCOS diagnostic considerations",
+        "adolescent menstrual health"
+      ],
+      "extracted_char_count": 7814
+    },
+    {
+      "source_id": "who_endometriosis_factsheet",
+      "title": "Endometriosis \u2014 WHO Fact Sheet",
+      "organization": "World Health Organization (WHO)",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/endometriosis",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "who_endometriosis_factsheet.html",
+      "topics": [
+        "Endometriosis symptoms",
+        "pelvic pain",
+        "heavy bleeding"
+      ],
+      "extracted_char_count": 8391
+    },
+    {
+      "source_id": "nhs_pcos",
+      "title": "Polycystic ovary syndrome (PCOS) \u2014 NHS Condition Guide",
+      "organization": "National Health Service (NHS UK)",
+      "source_url": "https://www.nhs.uk/conditions/polyendocrine-metabolic-ovarian-syndrome-pmos/",
+      "publication_date": "1 Jul 2026, 6:40 p.m.",
+      "last_updated_date": "5 Nov 2026, 9:41 a.m.",
+      "retrieval_date": "2026-12-11",
+      "document_version": "5 Nov 2026, 9:41 a.m.",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nhs_pcos.html",
+      "topics": [
+        "PCOS symptoms",
+        "irregular periods",
+        "hirsutism",
+        "acne"
+      ],
+      "extracted_char_count": 5332
+    },
+    {
+      "source_id": "nhs_endometriosis",
+      "title": "Endometriosis \u2014 NHS Condition Guide",
+      "organization": "National Health Service (NHS UK)",
+      "source_url": "https://www.nhs.uk/conditions/endometriosis/",
+      "publication_date": "20 Oct 2017, 10:57 a.m.",
+      "last_updated_date": "29 Apr 2026, 3:02 p.m.",
+      "retrieval_date": "2026-12-11",
+      "document_version": "29 Apr 2026, 3:02 p.m.",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nhs_endometriosis.html",
+      "topics": [
+        "Endometriosis symptoms",
+        "pelvic pain",
+        "painful bowel movements"
+      ],
+      "extracted_char_count": 5937
+    },
+    {
+      "source_id": "nhs_fibroids",
+      "title": "Fibroids \u2014 NHS Condition Guide",
+      "organization": "National Health Service (NHS UK)",
+      "source_url": "https://www.nhs.uk/conditions/fibroids/",
+      "publication_date": "10 Apr 2026, 3 p.m.",
+      "last_updated_date": "15 Apr 2026, 11:07 a.m.",
+      "retrieval_date": "2026-12-11",
+      "document_version": "15 Apr 2026, 11:07 a.m.",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nhs_fibroids.html",
+      "topics": [
+        "Uterine fibroid symptoms",
+        "heavy bleeding",
+        "pelvic pressure"
+      ],
+      "extracted_char_count": 3374
+    },
+    {
+      "source_id": "nhs_heavy_periods",
+      "title": "Heavy periods \u2014 NHS Condition Guide",
+      "organization": "National Health Service (NHS UK)",
+      "source_url": "https://www.nhs.uk/conditions/heavy-periods/",
+      "publication_date": "23 Oct 2017, 10:51 a.m.",
+      "last_updated_date": "3 Nov 2026, 10:24 a.m.",
+      "retrieval_date": "2026-12-11",
+      "document_version": "3 Nov 2026, 10:24 a.m.",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nhs_heavy_periods.html",
+      "topics": [
+        "Heavy menstrual bleeding",
+        "warning signs",
+        "when to seek medical care"
+      ],
+      "extracted_char_count": 2723
+    },
+    {
+      "source_id": "nichd_pcos_overview",
+      "title": "Polycystic Ovary Syndrome (PCOS) \u2014 NICHD Health Topic",
+      "organization": "NIH / NICHD",
+      "source_url": "https://www.nichd.nih.gov/health/topics/pcos",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nichd_pcos_overview.html",
+      "topics": [
+        "PCOS symptoms",
+        "PCOS diagnostic considerations",
+        "limitations of screening"
+      ],
+      "extracted_char_count": 2923
+    },
+    {
+      "source_id": "nichd_pcos_symptoms",
+      "title": "What are the symptoms of PCOS? \u2014 NICHD",
+      "organization": "NIH / NICHD",
+      "source_url": "https://www.nichd.nih.gov/health/topics/pcos/conditioninfo/symptoms",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nichd_pcos_symptoms.html",
+      "topics": [
+        "PCOS symptoms",
+        "irregular periods",
+        "skin darkening"
+      ],
+      "extracted_char_count": 7233
+    },
+    {
+      "source_id": "nichd_pcos_diagnosis",
+      "title": "How do health care providers diagnose PCOS? \u2014 NICHD",
+      "organization": "NIH / NICHD",
+      "source_url": "https://www.nichd.nih.gov/health/topics/pcos/conditioninfo/diagnose",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nichd_pcos_diagnosis.html",
+      "topics": [
+        "PCOS diagnostic considerations",
+        "adolescent menstrual health",
+        "hormone tests"
+      ],
+      "extracted_char_count": 2984
+    },
+    {
+      "source_id": "nichd_endometriosis_symptoms",
+      "title": "What are the symptoms of endometriosis? \u2014 NICHD",
+      "organization": "NIH / NICHD",
+      "source_url": "https://www.nichd.nih.gov/health/topics/endometri/conditioninfo/symptoms",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nichd_endometriosis_symptoms.html",
+      "topics": [
+        "Endometriosis symptoms",
+        "severe cramps",
+        "fatigue"
+      ],
+      "extracted_char_count": 5607
+    },
+    {
+      "source_id": "nichd_uterine_fibroids_symptoms",
+      "title": "What are the symptoms of uterine fibroids? \u2014 NICHD",
+      "organization": "NIH / NICHD",
+      "source_url": "https://www.nichd.nih.gov/health/topics/uterine/conditioninfo/symptoms",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nichd_uterine_fibroids_symptoms.html",
+      "topics": [
+        "Uterine fibroid symptoms",
+        "heavy menstrual bleeding",
+        "lower back pain"
+      ],
+      "extracted_char_count": 1498
+    },
+    {
+      "source_id": "nichd_menstruation_irregularities",
+      "title": "What are menstrual irregularities? \u2014 NICHD",
+      "organization": "NIH / NICHD",
+      "source_url": "https://www.nichd.nih.gov/health/topics/menstruation/conditioninfo/irregularities",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nichd_menstruation_irregularities.html",
+      "topics": [
+        "Normal menstrual patterns",
+        "menstrual cycle irregularities",
+        "adolescent menstrual health"
+      ],
+      "extracted_char_count": 4171
+    },
+    {
+      "source_id": "nice_ng88_hmb",
+      "title": "Heavy menstrual bleeding: assessment and management (NG88)",
+      "organization": "National Institute for Health and Care Excellence (NICE)",
+      "source_url": "https://www.nice.org.uk/guidance/ng88/chapter/Recommendations",
+      "publication_date": null,
+      "last_updated_date": null,
+      "retrieval_date": "2026-12-11",
+      "document_version": "2026-12-11",
+      "review_status": "verified_public_source_unreviewed_clinically",
+      "local_file": "nice_ng88_hmb.html",
+      "topics": [
+        "Heavy menstrual bleeding",
+        "diagnostic evaluation",
+        "fibroids",
+        "endometriosis"
+      ],
+      "extracted_char_count": 18607
+    }
+  ],
+  "unavailable_sources": []
+}
