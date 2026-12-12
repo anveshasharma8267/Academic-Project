@@ -12,18 +12,20 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@hookform/resolvers": "^4.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "framer-motion": "^15.0.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.475.0",
     "next": "^15.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.54.2",
+    "react-markdown": "^10.1.0",
     "recharts": "^2.15.1",
     "tailwind-merge": "^3.0.2",
-    "zod": "^3.24.2",
-    "@hookform/resolvers": "^4.1.0"
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0",

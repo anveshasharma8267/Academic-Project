@@ -11,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { PortalShell, type NavItem } from "@/components/PortalShell";
+import { FemSenseAssistant } from "@/components/FemSenseAssistant";
 import { Skeleton } from "@/components/ui/feedback";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -19,7 +20,7 @@ const USER_NAV: NavItem[] = [
   { label: "My Health Profile", href: "/user/profile", icon: UserRound },
   { label: "Period Tracker", href: "/user/cycles", icon: CalendarDays },
   { label: "Symptom Tracker", href: "/user/symptoms", icon: Activity },
-  { label: "AI Health Assessment", href: "/user/assessment", icon: Brain },
+  { label: "AI Health Assistant", href: "/user/assessment", icon: Brain },
   { label: "Assessment History", href: "/user/history", icon: History },
   { label: "Settings", href: "/user/settings", icon: Settings },
 ];
@@ -39,6 +40,7 @@ export default function UserPortalLayout({ children }: { children: React.ReactNo
   return (
     <PortalShell theme="user" actor={actor} navItems={USER_NAV} onLogout={logout}>
       {children}
+      <FemSenseAssistant />
     </PortalShell>
   );
 }

@@ -30,7 +30,7 @@ class User(HealthBase):
 
     __tablename__ = "users"
 
-    user_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     full_name: Mapped[str] = mapped_column(String(150), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -91,7 +91,7 @@ class HealthProfile(HealthBase):
         ),
     )
 
-    profile_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    profile_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, unique=True
     )
@@ -134,7 +134,7 @@ class MenstrualCycle(HealthBase):
         Index("ix_cycles_user_start", "user_id", "period_start_date"),
     )
 
-    cycle_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    cycle_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
     )
@@ -162,7 +162,7 @@ class SymptomLog(HealthBase):
     __tablename__ = "symptom_logs"
     __table_args__ = (Index("ix_symptoms_user_date", "user_id", "recorded_date"),)
 
-    symptom_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    symptom_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
     )
@@ -195,7 +195,7 @@ class HealthAssessment(HealthBase):
     __tablename__ = "health_assessments"
     __table_args__ = (Index("ix_assessments_user_created", "user_id", "created_at"),)
 
-    assessment_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    assessment_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
     )
@@ -223,7 +223,7 @@ class ConsentRecord(HealthBase):
     __tablename__ = "consent_records"
     __table_args__ = (Index("ix_consent_user_type", "user_id", "consent_type"),)
 
-    consent_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    consent_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
     )
@@ -245,7 +245,7 @@ class HealthAuditLog(HealthBase):
     __tablename__ = "health_audit_logs"
     __table_args__ = (Index("ix_health_audit_user", "user_id", "created_at"),)
 
-    audit_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    audit_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     action: Mapped[str] = mapped_column(String(100), nullable=False)
     resource_type: Mapped[str] = mapped_column(String(80), nullable=False)

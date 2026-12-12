@@ -17,6 +17,9 @@ __pycache__/
 .venv/
 venv/
 backend/.venv/
+backend/.venv-mac/
+*.db
+*.sqlite3
 .pytest_cache/
 .coverage
 htmlcov/
@@ -29,6 +32,8 @@ frontend/.next/
 frontend/out/
 frontend/playwright-report/
 frontend/test-results/
+frontend/tsconfig.tsbuildinfo
+frontend/next-env.d.ts
 
 # Local runtime uploads & generated vector store artifacts
 backend/uploads/*

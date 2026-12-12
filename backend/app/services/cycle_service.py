@@ -1,12 +1,19 @@
 """Menstrual cycle validation, overlap prevention, and statistics recalculation."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.health_models import MenstrualCycle
+from app.schemas.user import CyclePredictionResponse, SuspiciousIntervalItem
+
+
+PREDICTION_DISCLAIMER = (
+    "Estimates are calculated solely from your logged cycle history and must not be used as "
+    "a contraceptive method or medical diagnosis."
+)
 
 
 def _effective_end(start: date, end: date | None) -> date:
@@ -128,4 +135,195 @@ def summarize_cycle_metrics(
         avg_duration,
         "regular",
         "Recorded cycle intervals fall within 21-35 days with <= 9 days variation.",
+    )
+
+
+def compute_cycle_prediction(
+    cycles_desc: list[MenstrualCycle],
+    reference_date: date | None = None,
+) -> CyclePredictionResponse:
+    """Deterministically predict next period date from historical MySQL cycle records."""
+    today = reference_date or date.today()
+    if not cycles_desc:
+        return CyclePredictionResponse(
+            last_recorded_period_start=None,
+            estimated_next_period_date=None,
+            estimated_period_end_date=None,
+            estimated_range_start=None,
+            estimated_range_end=None,
+            average_cycle_length=None,
+            average_period_duration=None,
+            recorded_cycles_count=0,
+            valid_intervals_count=0,
+            intervals_used=[],
+            days_remaining=None,
+            cycle_variability_days=None,
+            prediction_status="insufficient_history",
+            current_cycle_day=None,
+            current_cycle_status="No cycles recorded yet",
+            uncertainty_message="Log at least 2 menstrual period start dates to generate a cycle estimate.",
+            suspicious_intervals=[],
+            disclaimer=PREDICTION_DISCLAIMER,
+        )
+
+    # Sort chronologically and guard against duplicate start dates
+    cycles_asc_raw = sorted(cycles_desc, key=lambda c: (c.period_start_date, c.cycle_id))
+    seen_starts: set[date] = set()
+    cycles_asc: list[MenstrualCycle] = []
+    for c in cycles_asc_raw:
+        if c.period_start_date <= today and c.period_start_date not in seen_starts:
+            seen_starts.add(c.period_start_date)
+            cycles_asc.append(c)
+
+    if not cycles_asc:
+        return compute_cycle_prediction([], reference_date=today)
+
+    latest_cycle = cycles_asc[-1]
+    latest_start = latest_cycle.period_start_date
+    current_cycle_day = (today - latest_start).days + 1
+
+    durations = [
+        c.bleeding_duration_days
+        for c in cycles_asc
+        if c.bleeding_duration_days is not None and 1 <= c.bleeding_duration_days <= 45
+    ]
+    avg_duration = round(sum(durations) / len(durations), 1) if durations else None
+
+    if len(cycles_asc) == 1:
+        return CyclePredictionResponse(
+            last_recorded_period_start=latest_start,
+            estimated_next_period_date=None,
+            estimated_period_end_date=None,
+            estimated_range_start=None,
+            estimated_range_end=None,
+            average_cycle_length=None,
+            average_period_duration=avg_duration,
+            recorded_cycles_count=1,
+            valid_intervals_count=0,
+            intervals_used=[],
+            days_remaining=None,
+            cycle_variability_days=None,
+            prediction_status="insufficient_history",
+            current_cycle_day=current_cycle_day,
+            current_cycle_status=f"Cycle Day {current_cycle_day} · 1 period logged",
+            uncertainty_message=(
+                "Only 1 period start date is recorded. Log at least 1 more cycle to compute your "
+                "cycle interval and next period estimate."
+            ),
+            suspicious_intervals=[],
+            disclaimer=PREDICTION_DISCLAIMER,
+        )
+
+    # Calculate consecutive intervals and flag unusual ones without silently discarding
+    all_intervals: list[int] = []
+    suspicious: list[SuspiciousIntervalItem] = []
+    for idx in range(1, len(cycles_asc)):
+        prev_start = cycles_asc[idx - 1].period_start_date
+        curr_start = cycles_asc[idx].period_start_date
+        gap = (curr_start - prev_start).days
+        if gap > 0:
+            all_intervals.append(gap)
+            if gap < 21 or gap > 45:
+                suspicious.append(
+                    SuspiciousIntervalItem(
+                        start_date=prev_start,
+                        next_start_date=curr_start,
+                        interval_days=gap,
+                        note=(
+                            "Unusually short interval (< 21 days); review or edit if two entries belong to the same period."
+                            if gap < 21
+                            else "Extended interval (> 45 days); may reflect a missed cycle, unlogged period, or irregularity."
+                        ),
+                    )
+                )
+
+    # Prefer the latest 3 to 6 intervals (up to 6 most recent positive intervals)
+    recent_intervals = all_intervals[-6:]
+    avg_cycle = round(sum(recent_intervals) / len(recent_intervals), 1)
+    rounded_avg = int(round(avg_cycle))
+    estimated_start = latest_start + timedelta(days=rounded_avg)
+
+    est_bleed_days = max(1, int(round(avg_duration))) if avg_duration is not None else 5
+    estimated_end = estimated_start + timedelta(days=est_bleed_days - 1)
+
+    variability = (max(recent_intervals) - min(recent_intervals)) if len(recent_intervals) >= 2 else None
+    if variability is None:
+        margin = 3
+    elif variability == 0:
+        margin = 1
+    else:
+        margin = max(2, min(10, (variability + 1) // 2))
+
+    range_start = estimated_start - timedelta(days=margin)
+    range_end = estimated_start + timedelta(days=margin)
+    days_remaining = (estimated_start - today).days
+
+    is_irregular = (
+        any(x < 21 or x > 35 for x in recent_intervals)
+        or (variability is not None and variability > 9)
+    )
+
+    if days_remaining < 0:
+        status_val = "overdue"
+        overdue_by = abs(days_remaining)
+        cycle_status = f"Cycle Day {current_cycle_day} · Overdue by {overdue_by} day(s)"
+        uncertainty = (
+            f"Estimated period date passed {overdue_by} day(s) ago. If your period started, log it to "
+            "update predictions; if delayed, continue tracking and consult a clinician if concerned."
+        )
+    elif len(recent_intervals) == 1:
+        status_val = "limited_history"
+        cycle_status = (
+            f"Cycle Day {current_cycle_day} · Due today"
+            if days_remaining == 0
+            else f"Cycle Day {current_cycle_day} · ~{days_remaining} day(s) remaining"
+        )
+        uncertainty = (
+            "Limited history (1 cycle interval). Estimate accuracy improves once 3+ cycles are logged."
+        )
+    elif is_irregular:
+        status_val = "irregular"
+        cycle_status = (
+            f"Cycle Day {current_cycle_day} · Due today (variable)"
+            if days_remaining == 0
+            else f"Cycle Day {current_cycle_day} · ~{days_remaining} day(s) remaining"
+        )
+        uncertainty = (
+            f"Cycle intervals vary ({min(recent_intervals)}–{max(recent_intervals)} days). "
+            f"Use the wider window ({range_start.isoformat()} to {range_end.isoformat()})."
+        )
+    else:
+        status_val = "regular"
+        cycle_status = (
+            f"Cycle Day {current_cycle_day} · Expected today"
+            if days_remaining == 0
+            else f"Cycle Day {current_cycle_day} · {days_remaining} day(s) remaining"
+        )
+        uncertainty = (
+            f"Estimated window ({range_start.isoformat()} to {range_end.isoformat()}) based on your "
+            f"latest {len(recent_intervals)} cycle intervals."
+        )
+
+    if suspicious:
+        uncertainty = f"{uncertainty} {len(suspicious)} unusual interval(s) detected for review."
+
+    return CyclePredictionResponse(
+        last_recorded_period_start=latest_start,
+        estimated_next_period_date=estimated_start,
+        estimated_period_end_date=estimated_end,
+        estimated_range_start=range_start,
+        estimated_range_end=range_end,
+        average_cycle_length=avg_cycle,
+        average_period_duration=avg_duration,
+        recorded_cycles_count=len(cycles_asc),
+        valid_intervals_count=len(recent_intervals),
+        intervals_used=recent_intervals,
+        days_remaining=days_remaining,
+        cycle_variability_days=variability,
+        prediction_status=status_val,  # type: ignore[arg-type]
+        current_cycle_day=current_cycle_day,
+        current_cycle_status=cycle_status,
+        uncertainty_message=uncertainty,
+        suspicious_intervals=suspicious,
+        disclaimer=PREDICTION_DISCLAIMER,
     )

@@ -2,7 +2,10 @@ import type {
   AttendanceRecord,
   AuthenticatedActor,
   AuthResponse,
+  ChatResponse,
+  ChatTurn,
   ConsentRecord,
+  CyclePredictionResponse,
   DistributionRecord,
   EvidenceItem,
   GovActivityDetail,
@@ -118,6 +121,12 @@ export const authApi = {
 
 export const userApi = {
   dashboard: () => apiFetch<UserDashboardResponse>("/api/user/dashboard"),
+  cyclePrediction: () => apiFetch<CyclePredictionResponse>("/api/user/cycle-prediction"),
+  chat: (payload: { message: string; history: ChatTurn[] }) =>
+    apiFetch<ChatResponse>("/api/user/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   getProfile: () => apiFetch<HealthProfile | null>("/api/user/profile"),
   upsertProfile: (payload: Record<string, unknown>) =>
     apiFetch<HealthProfile>("/api/user/profile", {

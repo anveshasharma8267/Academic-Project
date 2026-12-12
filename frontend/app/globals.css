@@ -8,13 +8,21 @@
   --brand-purple: #7046a8;
   --brand-lavender: #ede5fa;
   --brand-rose: #f8e4ec;
+  --brand-blush: #fdf2f6;
+  --brand-rose-gold: #d4959e;
+  --brand-ivory: #fffdf9;
+  --brand-plum: #2d1635;
   --brand-ink: #252338;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
 body {
   color: #252338;
-  background-color: #ffffff;
+  background-color: #fffdf9;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 

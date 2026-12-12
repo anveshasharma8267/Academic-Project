@@ -17,6 +17,12 @@ class WelfareBase(DeclarativeBase):
 
 
 def _create_mysql_engine(url: str) -> Engine:
+    if url.startswith("sqlite"):
+        return create_engine(
+            url,
+            connect_args={"check_same_thread": False},
+            future=True,
+        )
     return create_engine(
         url,
         pool_pre_ping=True,

@@ -39,7 +39,7 @@ class NgoProfile(WelfareBase):
     __tablename__ = "ngo_profiles"
     __table_args__ = (Index("ix_ngo_state_district", "state", "district"),)
 
-    ngo_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    ngo_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     ngo_name: Mapped[str] = mapped_column(String(200), nullable=False)
     registration_number: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     email: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -69,7 +69,7 @@ class NgoAccount(WelfareBase):
 
     __tablename__ = "ngo_accounts"
 
-    account_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     ngo_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("ngo_profiles.ngo_id", ondelete="CASCADE"), nullable=False, index=True
     )
@@ -92,7 +92,7 @@ class GovernmentAccount(WelfareBase):
     __tablename__ = "government_accounts"
     __table_args__ = (Index("ix_gov_jurisdiction", "assigned_state", "assigned_district"),)
 
-    government_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    government_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     full_name: Mapped[str] = mapped_column(String(150), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -135,7 +135,7 @@ class Activity(WelfareBase):
         Index("ix_activities_status_date", "status", "event_date"),
     )
 
-    activity_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    activity_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     ngo_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("ngo_profiles.ngo_id"), nullable=False)
     created_by: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("ngo_accounts.account_id"), nullable=False
@@ -204,7 +204,7 @@ class Attendance(WelfareBase):
         Index("ix_attendance_activity", "activity_id"),
     )
 
-    attendance_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    attendance_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     activity_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("activities.activity_id", ondelete="CASCADE"), nullable=False
     )
@@ -236,7 +236,7 @@ class DistributionRecord(WelfareBase):
         Index("ix_distribution_activity", "activity_id"),
     )
 
-    distribution_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    distribution_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     activity_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("activities.activity_id", ondelete="CASCADE"), nullable=False
     )
@@ -258,7 +258,7 @@ class Evidence(WelfareBase):
         Index("ix_evidence_activity", "activity_id"),
     )
 
-    evidence_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    evidence_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     activity_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("activities.activity_id", ondelete="CASCADE"), nullable=False
     )
@@ -278,7 +278,7 @@ class VerificationLog(WelfareBase):
     __tablename__ = "verification_logs"
     __table_args__ = (Index("ix_verification_activity", "activity_id", "verified_at"),)
 
-    verification_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    verification_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     activity_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("activities.activity_id", ondelete="CASCADE"), nullable=False
     )
@@ -306,7 +306,7 @@ class WelfareAuditLog(WelfareBase):
     __tablename__ = "welfare_audit_logs"
     __table_args__ = (Index("ix_welfare_audit_actor", "actor_role", "actor_id", "created_at"),)
 
-    audit_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    audit_id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     actor_role: Mapped[str] = mapped_column(
         Enum("NGO", "GOVERNMENT", "SYSTEM", name="welfare_audit_role_enum"),
         nullable=False,

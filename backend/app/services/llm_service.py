@@ -5,6 +5,7 @@ import json
 from typing import Any, Literal
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types as genai_types
 from pydantic import BaseModel, Field
 
@@ -86,15 +87,31 @@ class LLMProvider(ABC):
     def generate_assessment(self, *, system_prompt: str, user_prompt: str) -> LLMStructuredAssessment:
         """Invoke the LLM and return a validated LLMStructuredAssessment."""
 
+    @abstractmethod
+    def generate_chat_reply(self, *, system_prompt: str, user_prompt: str) -> tuple[str, str]:
+        """Invoke the LLM for conversational markdown reply and return (reply_text, model_used)."""
+
 
 class GeminiProvider(LLMProvider):
-    """Google Gen AI SDK implementation of LLMProvider."""
+    """Google Gen AI SDK implementation of LLMProvider with transient 503/429 model fallback."""
 
-    def __init__(self, api_key: str | None = None, model: str | None = None, timeout_seconds: int = 30) -> None:
+    def __init__(
+        self,
+        api_key: str | None = None,
+        model: str | None = None,
+        timeout_seconds: int = 30,
+        fallback_models: list[str] | None = None,
+    ) -> None:
         settings = get_settings()
         self._api_key = (api_key if api_key is not None else settings.GEMINI_API_KEY).strip()
         self._model = (model or settings.LLM_MODEL).strip() or "gemini-3.1-flash-lite"
         self._timeout_ms = timeout_seconds * 1000
+        if fallback_models is not None:
+            self._fallbacks = fallback_models
+        else:
+            self._fallbacks = [
+                m.strip() for m in settings.LLM_FALLBACK_MODELS.split(",") if m.strip()
+            ]
 
     @property
     def provider_name(self) -> str:
@@ -107,25 +124,47 @@ class GeminiProvider(LLMProvider):
     def is_configured(self) -> bool:
         return bool(self._api_key)
 
-    def generate_assessment(self, *, system_prompt: str, user_prompt: str) -> LLMStructuredAssessment:
+    def _candidate_models(self) -> list[str]:
+        candidates = [self._model]
+        for fb in self._fallbacks:
+            if fb not in candidates:
+                candidates.append(fb)
+        return candidates
+
+    def _call_with_fallback(self, *, contents: str, config: genai_types.GenerateContentConfig):
         if not self._api_key:
             raise RuntimeError("GEMINI_API_KEY is not configured.")
-
         client = genai.Client(
             api_key=self._api_key,
             http_options=genai_types.HttpOptions(timeout=self._timeout_ms),
         )
+        last_exc: Exception | None = None
+        for candidate in self._candidate_models():
+            try:
+                response = client.models.generate_content(
+                    model=candidate,
+                    contents=contents,
+                    config=config,
+                )
+                return response, candidate
+            except genai_errors.APIError as exc:
+                last_exc = exc
+                status_code = getattr(exc, "code", None)
+                if status_code in (429, 500, 502, 503, 504):
+                    continue
+                raise
+        if last_exc is not None:
+            raise last_exc
+        raise RuntimeError("No Gemini candidate models available.")
+
+    def generate_assessment(self, *, system_prompt: str, user_prompt: str) -> LLMStructuredAssessment:
         config = genai_types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=0.1,
             response_mime_type="application/json",
             response_schema=LLMStructuredAssessment,
         )
-        response = client.models.generate_content(
-            model=self._model,
-            contents=user_prompt,
-            config=config,
-        )
+        response, _ = self._call_with_fallback(contents=user_prompt, config=config)
 
         if getattr(response, "parsed", None) is not None and isinstance(
             response.parsed, LLMStructuredAssessment
@@ -137,6 +176,17 @@ class GeminiProvider(LLMProvider):
             raise ValueError("LLM returned an empty response.")
         parsed_json = json.loads(raw_text)
         return LLMStructuredAssessment.model_validate(parsed_json)
+
+    def generate_chat_reply(self, *, system_prompt: str, user_prompt: str) -> tuple[str, str]:
+        config = genai_types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            temperature=0.25,
+        )
+        response, used_model = self._call_with_fallback(contents=user_prompt, config=config)
+        reply = (response.text or "").strip()
+        if not reply:
+            raise ValueError("Gemini returned an empty chat response.")
+        return reply, used_model
 
 
 def get_llm_provider() -> LLMProvider:

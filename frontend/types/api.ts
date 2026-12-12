@@ -109,6 +109,60 @@ export interface CycleTrendPoint {
   flow_intensity: string;
 }
 
+export interface SuspiciousIntervalItem {
+  start_date: string;
+  next_start_date: string;
+  interval_days: number;
+  note: string;
+}
+
+export interface CyclePredictionResponse {
+  last_recorded_period_start: string | null;
+  estimated_next_period_date: string | null;
+  estimated_period_end_date: string | null;
+  estimated_range_start: string | null;
+  estimated_range_end: string | null;
+  average_cycle_length: number | null;
+  average_period_duration: number | null;
+  recorded_cycles_count: number;
+  valid_intervals_count: number;
+  intervals_used: number[];
+  days_remaining: number | null;
+  cycle_variability_days: number | null;
+  prediction_status:
+    | "insufficient_history"
+    | "limited_history"
+    | "regular"
+    | "irregular"
+    | "overdue";
+  current_cycle_day: number | null;
+  current_cycle_status: string;
+  uncertainty_message: string;
+  suspicious_intervals: SuspiciousIntervalItem[];
+  disclaimer: string;
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatSourceRef {
+  source_id: string;
+  title: string;
+  organization: string;
+  source_url: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  sources: ChatSourceRef[];
+  warning_signs: string[];
+  used_cycle_prediction: boolean;
+  model_used: string;
+  disclaimer: string;
+}
+
 export interface UserDashboardResponse {
   full_name: string;
   has_profile: boolean;
@@ -122,6 +176,7 @@ export interface UserDashboardResponse {
   total_cycles_logged: number;
   total_symptoms_logged: number;
   ai_consent_granted: boolean;
+  cycle_prediction: CyclePredictionResponse;
   recent_cycles: MenstrualCycle[];
   recent_symptoms: SymptomLog[];
   latest_assessment: HealthAssessment | null;

@@ -243,6 +243,44 @@ class CycleTrendPoint(BaseModel):
     flow_intensity: str
 
 
+class SuspiciousIntervalItem(BaseModel):
+    """Flagged unusual cycle interval surfaced to the user without silent deletion."""
+
+    start_date: date
+    next_start_date: date
+    interval_days: int
+    note: str
+
+
+class CyclePredictionResponse(BaseModel):
+    """Deterministic next-period prediction computed strictly from user's MySQL history."""
+
+    last_recorded_period_start: date | None
+    estimated_next_period_date: date | None
+    estimated_period_end_date: date | None
+    estimated_range_start: date | None
+    estimated_range_end: date | None
+    average_cycle_length: float | None
+    average_period_duration: float | None
+    recorded_cycles_count: int
+    valid_intervals_count: int
+    intervals_used: list[int]
+    days_remaining: int | None
+    cycle_variability_days: int | None
+    prediction_status: Literal[
+        "insufficient_history",
+        "limited_history",
+        "regular",
+        "irregular",
+        "overdue",
+    ]
+    current_cycle_day: int | None
+    current_cycle_status: str
+    uncertainty_message: str
+    suspicious_intervals: list[SuspiciousIntervalItem] = Field(default_factory=list)
+    disclaimer: str
+
+
 class UserDashboardResponse(BaseModel):
     """Real MySQL-computed user portal dashboard summary."""
 
@@ -258,7 +296,52 @@ class UserDashboardResponse(BaseModel):
     total_cycles_logged: int
     total_symptoms_logged: int
     ai_consent_granted: bool
+    cycle_prediction: CyclePredictionResponse
     recent_cycles: list[CycleResponse]
     recent_symptoms: list[SymptomResponse]
     latest_assessment: dict[str, Any] | None
     cycle_trends: list[CycleTrendPoint]
+
+
+class ChatTurn(BaseModel):
+    """Single message turn inside FemSense Assistant conversation."""
+
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    """Conversational AI assistant request payload."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(..., min_length=1, max_length=2000)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=16)
+
+    @field_validator("message")
+    @classmethod
+    def clean_message(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Message cannot be empty.")
+        return cleaned
+
+
+class ChatSourceRef(BaseModel):
+    """Verified ChromaDB medical source cited in chat."""
+
+    source_id: str
+    title: str
+    organization: str
+    source_url: str
+
+
+class ChatResponse(BaseModel):
+    """Verified conversational response from FemSense Assistant."""
+
+    reply: str
+    sources: list[ChatSourceRef] = Field(default_factory=list)
+    warning_signs: list[str] = Field(default_factory=list)
+    used_cycle_prediction: bool = False
+    model_used: str
+    disclaimer: str

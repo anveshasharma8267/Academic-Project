@@ -13,6 +13,11 @@ const config = {
           purpleDark: "#58338B",
           lavender: "#EDE5FA",
           rose: "#F8E4EC",
+          blush: "#FDF2F6",
+          roseGold: "#D4959E",
+          ivory: "#FFFDF9",
+          plum: "#2D1635",
+          plumDeep: "#14071B",
           ink: "#252338",
         },
         ngo: {

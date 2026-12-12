@@ -20,9 +20,12 @@ from app.models.health_models import (
 from app.schemas.auth import AuthenticatedActor
 from app.schemas.common import MessageResponse
 from app.schemas.user import (
+    ChatRequest,
+    ChatResponse,
     ConsentRequest,
     ConsentResponse,
     CycleCreate,
+    CyclePredictionResponse,
     CycleResponse,
     CycleTrendPoint,
     CycleUpdate,
@@ -37,7 +40,9 @@ from app.schemas.user import (
 )
 from app.services.assessment_service import has_active_consent, run_health_assessment
 from app.services.audit_service import log_health_event
+from app.services.chat_service import run_assistant_chat
 from app.services.cycle_service import (
+    compute_cycle_prediction,
     ensure_no_cycle_overlap,
     recalculate_user_cycles,
     summarize_cycle_metrics,
@@ -132,6 +137,7 @@ def get_user_dashboard(
     )
 
     last_date, avg_len, avg_bleed, regularity, reg_note = summarize_cycle_metrics(cycles_desc)
+    prediction = compute_cycle_prediction(cycles_desc)
     cycles_asc = list(reversed(cycles_desc[:12]))
     trends = [
         CycleTrendPoint(
@@ -157,6 +163,7 @@ def get_user_dashboard(
         total_cycles_logged=len(cycles_desc),
         total_symptoms_logged=len(symptoms_desc),
         ai_consent_granted=has_active_consent(health_db, actor.id, "ai_external_processing"),
+        cycle_prediction=prediction,
         recent_cycles=[
             CycleResponse(
                 cycle_id=c.cycle_id,
@@ -279,6 +286,32 @@ def upsert_profile(
     health_db.refresh(user)
     health_db.refresh(profile)
     return _profile_to_response(user, profile)
+
+
+@router.get("/cycle-prediction", response_model=CyclePredictionResponse)
+def get_cycle_prediction(
+    actor: AuthenticatedActor = Depends(require_user_role),
+    health_db: Session = Depends(get_health_db),
+) -> CyclePredictionResponse:
+    """Return deterministic next-period prediction from the authenticated user's MySQL history."""
+    cycles_desc = list(
+        health_db.scalars(
+            select(MenstrualCycle)
+            .where(MenstrualCycle.user_id == actor.id)
+            .order_by(MenstrualCycle.period_start_date.desc(), MenstrualCycle.cycle_id.desc())
+        )
+    )
+    return compute_cycle_prediction(cycles_desc)
+
+
+@router.post("/chat", response_model=ChatResponse)
+def chat_with_assistant(
+    payload: ChatRequest,
+    actor: AuthenticatedActor = Depends(require_user_role),
+    health_db: Session = Depends(get_health_db),
+) -> ChatResponse:
+    """Answer user menstrual wellness questions using deterministic cycle prediction, RAG, and Gemini."""
+    return run_assistant_chat(health_db, user_id=actor.id, payload=payload)
 
 
 @router.get("/cycles", response_model=list[CycleResponse])

@@ -24,6 +24,7 @@ import { userApi } from "@/services/api";
 import type { UserDashboardResponse } from "@/types/api";
 import { cn, formatDate, getConcernVisual } from "@/lib/utils";
 import { MenstrualCalendar } from "@/components/MenstrualCalendar";
+import { AnimatedButterflyHero } from "@/components/AnimatedButterflyHero";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -70,40 +71,42 @@ export default function UserDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="rounded-2xl border border-[#7046A8]/15 bg-gradient-to-r from-[#EDE5FA] via-white to-[#F8E4EC] p-6 shadow-sm">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#7046A8]">
-              Personal Menstrual Health Space
+      {/* Welcome Banner with Enhanced Soft-Pink Butterfly */}
+      <div className="overflow-hidden rounded-3xl border border-pink-200/20 bg-[#050507] p-6 text-white shadow-[0_0_40px_rgba(244,114,182,0.12)]">
+        <div className="grid items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <div className="text-xs font-bold uppercase tracking-widest text-pink-300/80">
+              FemSenseAI · Personal Wellness
             </div>
-            <h1 className="mt-1 text-2xl font-extrabold text-[#252338]">
+            <h1 className="mt-1.5 text-2xl font-extrabold text-pink-200 sm:text-3xl">
               Welcome back, {data.full_name}
             </h1>
-            <p className="mt-1 text-sm text-slate-700">
-              Your profile, cycle logs, symptoms, and screenings are stored exclusively in{" "}
-              <code className="rounded bg-white px-1.5 py-0.5 text-xs">femsense_health</code>.
+            <p className="mt-1.5 text-sm text-pink-100/70">
+              Track your cycles, log symptoms, and get personalized AI insights.
             </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link
+                href="/user/cycles"
+                className="rounded-xl border border-pink-200/25 bg-white/5 px-4 py-2 text-sm font-semibold text-pink-100 transition hover:bg-white/10"
+              >
+                + Log Period
+              </Link>
+              <Link
+                href="/user/symptoms"
+                className="rounded-xl border border-pink-200/25 bg-white/5 px-4 py-2 text-sm font-semibold text-pink-100 transition hover:bg-white/10"
+              >
+                + Log Symptoms
+              </Link>
+              <Link
+                href="/user/assessment"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FBCFE8] px-4 py-2 text-sm font-bold text-[#050507] shadow-[0_0_18px_rgba(249,168,212,0.3)] transition hover:bg-pink-200"
+              >
+                <Brain className="h-4 w-4" /> Analyse My Health
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/user/cycles"
-              className="rounded-xl border border-[#7046A8]/30 bg-white px-4 py-2 text-sm font-semibold text-[#7046A8] hover:bg-[#EDE5FA]/60"
-            >
-              + Log Period
-            </Link>
-            <Link
-              href="/user/symptoms"
-              className="rounded-xl border border-[#7046A8]/30 bg-white px-4 py-2 text-sm font-semibold text-[#7046A8] hover:bg-[#EDE5FA]/60"
-            >
-              + Log Symptoms
-            </Link>
-            <Link
-              href="/user/assessment"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7046A8] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#58338B]"
-            >
-              <Brain className="h-4 w-4" /> Analyse My Health
-            </Link>
+          <div className="lg:col-span-5">
+            <AnimatedButterflyHero compact />
           </div>
         </div>
       </div>

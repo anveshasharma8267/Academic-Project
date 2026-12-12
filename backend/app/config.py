@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = Field(default="gemini")
     GEMINI_API_KEY: str = Field(default="")
     LLM_MODEL: str = Field(default="gemini-3.1-flash-lite")
+    LLM_FALLBACK_MODELS: str = Field(default="gemini-flash-lite-latest,gemini-2.5-flash-lite")
     EMBEDDING_MODEL: str = Field(default="all-MiniLM-L6-v2")
     LLM_TIMEOUT_SECONDS: int = Field(default=30, ge=5, le=120)
 
